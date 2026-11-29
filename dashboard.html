@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block body %}
+
+<!-- Summary numbers -->
+<div class="grid">
+  <div class="card stat"><b>{{ stats.total }}</b><span>Items in pantry</span></div>
+  <div class="card stat"><b>{{ stats.expiring }}</b><span>Expiring within 3 days</span></div>
+  <div class="card stat"><b>{{ stats.expired }}</b><span>Already expired</span></div>
+  <div class="card stat"><b>{{ stats.high_risk }}</b><span>High AI waste risk</span></div>
+</div>
+
+<!-- Expiry alerts -->
+{% if alerts %}
+  <h2>⚠️ Expiry Alerts</h2>
+  {% for a in alerts %}
+    <div class="alert {{ '' if a.days_left < 1 else 'warn' }}">
+      <b>{{ a.name }}</b> -
+      {% if a.days_left < 0 %}expired {{ -a.days_left }} day(s) ago.
+      {% elif a.days_left == 0 %}expires today.
+      {% else %}expires in {{ a.days_left }} day(s).
+      {% endif %}
+    </div>
+  {% endfor %}
+{% endif %}
+
+<!-- Pantry table -->
+<h2>Pantry &amp; AI Waste Prediction</h2>
+{% if items %}
+  <table>
+    <tr>
+      <th>Item</th><th>Category</th><th>Qty</th><th>Expiry</th><th>Waste risk</th><th></th>
+    </tr>
+    {% for a in items %}
+    <tr>
+      <td><b>{{ a.name }}</b></td>
+      <td>{{ a.category }}</td>
+      <td>{{ a.qty|round(1) }} {{ a.unit }}</td>
+      <td>{{ a.expiry }}<br><span class="muted">{{ a.days_left }} day(s)</span></td>
+      <td>
+        <span class="risk"><i class="{{ a.level }}" style="width:{{ a.risk }}%"></i></span>
+        <span class="pill {{ a.level }}">{{ a.risk }}%</span>
+      </td>
+      <td style="white-space:nowrap">
+        <form class="inline" method="post" action="{{ url_for('item_action', item_id=a.id, action='used') }}"><button>Used</button></form>
+        <form class="inline" method="post" action="{{ url_for('item_action', item_id=a.id, action='wasted') }}"><button class="red">Wasted</button></form>
+        <form class="inline" method="post" action="{{ url_for('item_action', item_id=a.id, action='delete') }}"><button class="gray">✕</button></form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+{% else %}
+  <div class="card">Your pantry is empty. <a href="{{ url_for('add_item') }}">Add an item</a> or load demo data below.</div>
+{% endif %}
+
+<!-- Demo / reset buttons -->
+<p>
+  <form class="inline" method="post" action="{{ url_for('seed') }}"><button>Load demo data</button></form>
+  <form class="inline" method="post" action="{{ url_for('reset') }}" onsubmit="return confirm('Delete all data?')"><button class="gray">Clear all</button></form>
+</p>
+
+{% endblock %}
