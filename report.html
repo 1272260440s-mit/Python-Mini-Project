@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block body %}
+
+<h2>📊 Waste Report</h2>
+
+<!-- Summary numbers -->
+<div class="grid">
+  <div class="card stat"><b>{{ waste_rate }}%</b><span>Food wasted (by quantity)</span></div>
+  <div class="card stat"><b>{{ used_count }}</b><span>Items used</span></div>
+  <div class="card stat"><b>{{ wasted_count }}</b><span>Items wasted</span></div>
+</div>
+
+<!-- Waste % by category -->
+<h2>Waste % by category</h2>
+<div class="card">
+  {% for category, percent in breakdown %}
+    <div style="margin:8px 0">
+      <div style="display:flex; justify-content:space-between">
+        <span>{{ category }}</span><b>{{ percent }}%</b>
+      </div>
+      <div class="risk wide"><i style="width:{{ percent }}%; background:var(--green)"></i></div>
+    </div>
+  {% else %}
+    <span class="muted">No activity logged yet.</span>
+  {% endfor %}
+</div>
+
+<!-- Tips -->
+<h2>💡 Insights</h2>
+{% for tip in tips %}
+  <div class="card" style="margin-bottom:8px">{{ tip }}</div>
+{% endfor %}
+
+<!-- Recent activity -->
+<h2>Recent activity</h2>
+{% if history %}
+  <table>
+    <tr><th>Date</th><th>Item</th><th>Qty</th><th>Result</th></tr>
+    {% for h in history %}
+    <tr>
+      <td>{{ h.date }}</td>
+      <td>{{ h.name }}</td>
+      <td>{{ h.qty|round(1) }}</td>
+      <td><span class="pill {{ 'low' if h.action == 'used' else 'high' }}">{{ h.action }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+{% else %}
+  <div class="card muted">No activity yet.</div>
+{% endif %}
+
+{% endblock %}
